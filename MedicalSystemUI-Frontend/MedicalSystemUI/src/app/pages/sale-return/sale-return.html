@@ -1,0 +1,230 @@
+
+<div class="sale-return-container">
+
+  <div class="sale-return-header">
+    <h2>Sale Return Management</h2>
+
+    <a routerLink="/admin-dashboard" class="back-link">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <div class="sale-return-card">
+
+    <h3>New Sale Return</h3>
+
+    <div *ngIf="message" class="success-message">
+      {{ message }}
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="isDataLoading" class="loading">
+      Loading data...
+    </div>
+
+    <div class="form-group">
+      <label>Select Sale</label>
+
+      <select [(ngModel)]="refId">
+        <option [ngValue]="null">-- Select Sale --</option>
+
+        <option
+          *ngFor="let sale of sales"
+          [ngValue]="sale.id"
+          [disabled]="getRemainingQty(sale.id) <= 0">
+
+          Sale #{{ sale.id }} -
+          {{ getMedicineName(sale.medicineId) }} -
+          Sold: {{ sale.qty }} -
+          Remaining: {{ getRemainingQty(sale.id) }}
+
+        </option>
+      </select>
+    </div>
+
+    <div *ngIf="refId" class="sale-details">
+      <p>
+        <strong>Medicine:</strong>
+        {{ getSaleMedicineName(refId) }}
+      </p>
+
+      <p>
+        <strong>Sold Quantity:</strong>
+        {{ getSoldQty(refId) }}
+      </p>
+
+      <p>
+        <strong>Already Returned:</strong>
+        {{ getAlreadyReturnedQty(refId) }}
+      </p>
+
+      <p>
+        <strong>Remaining Quantity:</strong>
+        {{ getRemainingQty(refId) }}
+      </p>
+    </div>
+
+    <div class="form-group">
+      <label>Return Quantity</label>
+
+      <input
+        type="number"
+        [(ngModel)]="qty"
+        min="1"
+        placeholder="Enter Return Quantity">
+    </div>
+
+    <button
+      type="button"
+      (click)="saveSaleReturn()"
+      [disabled]="isLoading || isDataLoading">
+
+      {{ isLoading ? 'Processing...' : 'Save Sale Return' }}
+
+    </button>
+
+  </div>
+
+  <div class="sale-return-list-card">
+
+    <h3>Sale Return List</h3>
+
+    <!-- SEARCH AND RESET -->
+
+    <div class="search-toolbar">
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keyup.enter)="searchSaleReturns()"
+          placeholder="Search by Medicine, Return ID, Sale ID, Date...">
+
+        <button
+          type="button"
+          (click)="searchSaleReturns()">
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="reset-btn"
+          (click)="resetSearch()">
+          Reset
+        </button>
+
+      </div>
+
+      <div class="page-size">
+
+        <label>Show:</label>
+
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange()">
+
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+
+      </div>
+
+    </div>
+
+    <!-- SALE RETURN TABLE -->
+
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Sale ID</th>
+            <th>Medicine Name</th>
+            <th>Return Quantity</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of paginatedSaleReturns">
+
+            <td>{{ item.id }}</td>
+
+            <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+
+            <td>{{ item.saleId }}</td>
+
+            <td>{{ getMedicineName(item.medicineId) }}</td>
+
+            <td>{{ item.qty }}</td>
+
+          </tr>
+
+          <tr *ngIf="!isDataLoading && filteredSaleReturns.length === 0">
+            <td colspan="5" class="no-data">
+              No Sale Returns Found
+            </td>
+          </tr>
+
+          <tr *ngIf="isDataLoading">
+            <td colspan="5" class="no-data">
+              Loading sale returns...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    <div class="pagination-container">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredSaleReturns.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1 || totalPages === 0">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          (click)="changePage(page)"
+          [class.active]="currentPage === page">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages || totalPages === 0">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,248 @@
+
+<div class="purchase-container">
+
+  <div class="purchase-card">
+
+    <h2>Purchase Management</h2>
+
+    <form (ngSubmit)="savePurchase()">
+
+      <div class="form-group">
+        <label>Supplier</label>
+
+        <select name="supplierId" [(ngModel)]="supplierId" required>
+          <option [ngValue]="null">Select Supplier</option>
+
+          <option *ngFor="let supplier of suppliers" [ngValue]="supplier.id">
+            {{ supplier.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Medicine</label>
+
+        <select
+          name="medicineId"
+          [(ngModel)]="medicineId"
+          (change)="onMedicineChange()"
+          required
+        >
+          <option [ngValue]="null">Select Medicine</option>
+
+          <option *ngFor="let medicine of medicines" [ngValue]="medicine.id">
+            {{ medicine.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Quantity</label>
+
+        <input
+          type="number"
+          name="qty"
+          [(ngModel)]="qty"
+          (input)="calculateTotal()"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Rate</label>
+
+        <input
+          type="number"
+          name="rate"
+          [(ngModel)]="rate"
+          (input)="calculateTotal()"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </div>
+
+      <div class="total-amount">
+        Total Amount:
+        ₹{{ totalAmount | number:'1.2-2' }}
+      </div>
+
+      <p class="success-message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Saving...' : 'Save Purchase' }}
+      </button>
+
+    </form>
+
+    <a routerLink="/admin-dashboard" class="back-link">
+      ← Back to Dashboard
+    </a>
+
+  </div>
+
+  <div class="purchase-list-card">
+
+    <h2>Purchase List</h2>
+
+    <!-- SEARCH -->
+    <div class="search-toolbar">
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          name="searchText"
+          [(ngModel)]="searchText"
+          (keyup.enter)="searchPurchases()"
+          placeholder="Search by Supplier, Medicine, ID, Qty..."
+        />
+
+        <button type="button" (click)="searchPurchases()">
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="reset-btn"
+          (click)="resetSearch()"
+        >
+          Reset
+        </button>
+
+      </div>
+
+      <div class="page-size">
+
+        <label>Show:</label>
+
+        <select
+          [(ngModel)]="pageSize"
+          name="pageSize"
+          (change)="onPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select>
+
+        <span>entries</span>
+
+      </div>
+
+    </div>
+
+    <!-- PURCHASE TABLE -->
+    <div class="table-responsive">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Supplier Name</th>
+            <th>Medicine Name</th>
+            <th>Quantity</th>
+            <th>Rate</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let purchase of paginatedPurchases">
+
+            <td>{{ purchase.id }}</td>
+
+            <td>
+              {{ getSupplierName(purchase.supplierId) }}
+            </td>
+
+            <td>
+              {{ getMedicineName(purchase.medicineId) }}
+            </td>
+
+            <td>{{ purchase.qty }}</td>
+
+            <td>
+              ₹{{ purchase.rate | number:'1.2-2' }}
+            </td>
+
+            <td>
+              ₹{{ purchase.qty * purchase.rate | number:'1.2-2' }}
+            </td>
+
+          </tr>
+
+          <tr *ngIf="isDataLoading">
+            <td colspan="6" class="no-data">
+              Loading purchases...
+            </td>
+          </tr>
+
+          <tr *ngIf="!isDataLoading && filteredPurchases.length === 0">
+            <td colspan="6" class="no-data">
+              No purchases found
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+    <div
+      class="pagination-container"
+      *ngIf="filteredPurchases.length > 0"
+    >
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredPurchases.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          (click)="changePage(page)"
+          [class.active]="currentPage === page"
+        >
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

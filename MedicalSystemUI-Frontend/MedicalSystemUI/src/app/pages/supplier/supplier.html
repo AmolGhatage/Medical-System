@@ -1,0 +1,215 @@
+
+<div class="supplier-container">
+
+  <!-- Supplier Form -->
+  <div class="supplier-card">
+
+    <h2>Supplier Management</h2>
+
+    <form (ngSubmit)="saveSupplier()">
+
+      <div class="form-group">
+        <label>Supplier Name</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Enter Supplier Name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Supplier Type</label>
+        <select
+          name="type"
+          [(ngModel)]="type"
+          required
+        >
+          <option value="Wholesale">Wholesale</option>
+          <option value="MR">MR</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          name="phone"
+          [(ngModel)]="phone"
+          placeholder="Enter Phone Number"
+          required
+        />
+      </div>
+
+      <p class="success-message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Saving...' : 'Save Supplier' }}
+      </button>
+
+    </form>
+
+    <a routerLink="/admin-dashboard" class="back-link">
+      ← Back to Dashboard
+    </a>
+
+  </div>
+
+  <!-- Supplier List -->
+  <div class="supplier-list-card">
+
+    <h2>Supplier List</h2>
+
+    <!-- Search -->
+    <div class="search-box">
+
+      <input
+        type="text"
+        name="searchText"
+        [(ngModel)]="searchText"
+        placeholder="Search by Supplier Name, Type or Phone"
+        (keyup.enter)="searchSuppliers()"
+      />
+
+      <button
+        type="button"
+        (click)="searchSuppliers()"
+      >
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="resetSearch()"
+      >
+        Reset
+      </button>
+
+    </div>
+
+    <!-- List Toolbar -->
+    <div class="list-toolbar">
+
+      <p class="supplier-count">
+        Total Suppliers: {{ filteredSuppliers.length }}
+      </p>
+
+      <div class="page-size-box">
+
+        <label for="pageSize">Show:</label>
+
+        <select
+          id="pageSize"
+          name="pageSize"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select>
+
+        <span>entries</span>
+
+      </div>
+
+    </div>
+
+    <p *ngIf="isLoading" class="loading-message">
+      Loading suppliers...
+    </p>
+
+    <!-- Table -->
+    <div class="table-responsive">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Supplier Name</th>
+            <th>Type</th>
+            <th>Phone</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let supplier of paginatedSuppliers">
+
+            <td>{{ supplier.id }}</td>
+            <td>{{ supplier.name }}</td>
+            <td>{{ supplier.type }}</td>
+            <td>{{ supplier.phone }}</td>
+
+          </tr>
+
+          <tr *ngIf="filteredSuppliers.length === 0 && !isLoading">
+            <td colspan="4" class="no-data">
+              No suppliers found
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div
+      class="pagination-container"
+      *ngIf="filteredSuppliers.length > 0"
+    >
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredSuppliers.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="page-number"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="changePage(page)"
+        >
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

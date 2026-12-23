@@ -1,0 +1,148 @@
+
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <h2>Medical System - Admin</h2>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </header>
+
+  <div class="dashboard-content">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>Admin Menu</h3>
+
+      <ul>
+        <li>Dashboard</li>
+
+        <li (click)="openUserManagement()">User Management</li>
+        <li (click)="openMedicine()">Medicine</li>
+        <li (click)="openSupplier()">Supplier</li>
+        <li (click)="openPurchase()">Purchase</li>
+        <li (click)="openSale()">Sale</li>
+        <li (click)="openSaleReturn()">Sale Return</li>
+        <li (click)="openPurchaseReturn()">Purchase Return</li>
+        <li (click)="openStockReport()">Stock Report</li>
+
+        <!-- Reports Dropdown -->
+        <li
+          class="menu-heading reports-menu"
+          (click)="toggleReports()">
+
+          <span>Reports</span>
+
+          <span class="dropdown-arrow">
+            {{ isReportsOpen ? '▲' : '▼' }}
+          </span>
+
+        </li>
+
+        <div class="reports-submenu" *ngIf="isReportsOpen">
+
+          <li (click)="openLowStockReport()">
+            Low Stock Report
+          </li>
+
+          <li (click)="openExpiryReport()">
+            Expiry Report
+          </li>
+
+          <li (click)="openSaleReport()">
+            Sale Report
+          </li>
+
+          <li (click)="openPurchaseReport()">
+            Purchase Report
+          </li>
+
+        </div>
+
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <div class="welcome-header">
+        <div>
+          <h1>Welcome Admin!</h1>
+          <p>Role: Admin</p>
+          <p>Medical System Dashboard Overview</p>
+        </div>
+
+        <button
+          class="refresh-btn"
+          (click)="refreshDashboard()"
+          [disabled]="isLoading">
+          {{ isLoading ? 'Loading...' : 'Refresh Dashboard' }}
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-message" *ngIf="isLoading">
+        Loading Dashboard Summary...
+      </div>
+
+      <!-- Dashboard Cards -->
+      <div class="summary-grid" *ngIf="!isLoading">
+
+        <div class="summary-card medicine-card">
+          <div class="card-icon">💊</div>
+          <div>
+            <h3>Total Medicines</h3>
+            <h2>{{ totalMedicines }}</h2>
+            <p>Registered Medicines</p>
+          </div>
+        </div>
+
+        <div class="summary-card stock-card">
+          <div class="card-icon">₹</div>
+          <div>
+            <h3>Total Stock Value</h3>
+            <h2>₹{{ totalStockValue | number:'1.2-2' }}</h2>
+            <p>Current Inventory Value</p>
+          </div>
+        </div>
+
+        <div class="summary-card sales-card">
+          <div class="card-icon">🛒</div>
+          <div>
+            <h3>Today's Sales</h3>
+            <h2>₹{{ todaySalesAmount | number:'1.2-2' }}</h2>
+            <p>{{ todaySalesCount }} Transactions / {{ todaySalesQty }} Qty</p>
+          </div>
+        </div>
+
+        <div class="summary-card low-stock-card">
+          <div class="card-icon">⚠️</div>
+          <div>
+            <h3>Low Stock Medicines</h3>
+            <h2>{{ lowStockCount }}</h2>
+            <p>Medicines Below 10 Units</p>
+          </div>
+        </div>
+
+        <div class="summary-card out-stock-card">
+          <div class="card-icon">❌</div>
+          <div>
+            <h3>Out of Stock</h3>
+            <h2>{{ outOfStockCount }}</h2>
+            <p>Medicines Not Available</p>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</div>

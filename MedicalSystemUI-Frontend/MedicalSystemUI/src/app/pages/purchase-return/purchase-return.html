@@ -1,0 +1,259 @@
+
+<div class="purchase-return-container">
+
+  <div class="purchase-return-header">
+    <h2>Purchase Return Management</h2>
+
+    <a routerLink="/admin-dashboard" class="back-link">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <div class="purchase-return-card">
+
+    <h3>New Purchase Return</h3>
+
+    <div *ngIf="isDataLoading" class="info-message">
+      Loading data...
+    </div>
+
+    <form (ngSubmit)="savePurchaseReturn()" *ngIf="!isDataLoading">
+
+      <div class="form-group">
+        <label>Select Purchase</label>
+
+        <select
+          name="refId"
+          [(ngModel)]="refId"
+          required>
+
+          <option [ngValue]="null">-- Select Purchase --</option>
+
+          <option
+            *ngFor="let purchase of purchases"
+            [ngValue]="purchase.id"
+            [disabled]="getRemainingQty(purchase.id) <= 0">
+
+            Purchase #{{ purchase.id }}
+            - {{ getPurchaseSupplierName(purchase.id) }}
+            - {{ getPurchaseMedicineName(purchase.id) }}
+            - Purchased: {{ purchase.qty }}
+            - Remaining: {{ getRemainingQty(purchase.id) }}
+
+          </option>
+
+        </select>
+      </div>
+
+      <div class="purchase-details" *ngIf="refId">
+
+        <h4>Purchase Details</h4>
+
+        <p>
+          <strong>Supplier:</strong>
+          {{ getPurchaseSupplierName(refId) }}
+        </p>
+
+        <p>
+          <strong>Medicine:</strong>
+          {{ getPurchaseMedicineName(refId) }}
+        </p>
+
+        <p>
+          <strong>Purchased Quantity:</strong>
+          {{ getPurchasedQty(refId) }}
+        </p>
+
+        <p>
+          <strong>Already Returned:</strong>
+          {{ getAlreadyReturnedQty(refId) }}
+        </p>
+
+        <p>
+          <strong>Remaining Quantity:</strong>
+          {{ getRemainingQty(refId) }}
+        </p>
+
+      </div>
+
+      <div class="form-group">
+        <label>Return Quantity</label>
+
+        <input
+          type="number"
+          name="qty"
+          [(ngModel)]="qty"
+          min="1"
+          required
+          placeholder="Enter return quantity">
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading || !refId || getRemainingQty(refId) <= 0">
+
+        {{ isLoading ? 'Processing...' : 'Save Purchase Return' }}
+
+      </button>
+
+    </form>
+
+    <p *ngIf="message" class="success-message">
+      {{ message }}
+    </p>
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+  </div>
+
+  <div class="purchase-return-list-card">
+
+    <h3>Purchase Return List</h3>
+
+    <!-- SEARCH AND RESET -->
+
+    <div class="search-toolbar">
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keyup.enter)="searchPurchaseReturns()"
+          placeholder="Search by Supplier, Medicine, Return ID, Purchase ID...">
+
+        <button
+          type="button"
+          (click)="searchPurchaseReturns()">
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="reset-btn"
+          (click)="resetSearch()">
+          Reset
+        </button>
+
+      </div>
+
+      <div class="page-size">
+
+        <label>Show:</label>
+
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange()">
+
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+
+      </div>
+
+    </div>
+
+    <!-- PURCHASE RETURN TABLE -->
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Purchase ID</th>
+            <th>Supplier Name</th>
+            <th>Medicine Name</th>
+            <th>Return Quantity</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of paginatedPurchaseReturns">
+
+            <td>{{ item.id }}</td>
+
+            <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+
+            <td>{{ item.purchaseId }}</td>
+
+            <td>
+              {{ getPurchaseSupplierName(item.purchaseId) }}
+            </td>
+
+            <td>
+              {{ getMedicineName(item.medicineId) }}
+            </td>
+
+            <td>{{ item.qty }}</td>
+
+          </tr>
+
+          <tr *ngIf="!isDataLoading && filteredPurchaseReturns.length === 0">
+            <td colspan="6" class="no-data">
+              No Purchase Returns Found
+            </td>
+          </tr>
+
+          <tr *ngIf="isDataLoading">
+            <td colspan="6" class="no-data">
+              Loading purchase returns...
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    <div class="pagination-container">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredPurchaseReturns.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1 || totalPages === 0">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          (click)="changePage(page)"
+          [class.active]="currentPage === page">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages || totalPages === 0">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,271 @@
+
+<div class="medicine-container">
+
+  <!-- Header -->
+  <div class="medicine-header">
+    <h2>Medicine Management</h2>
+
+    <a routerLink="/admin-dashboard" class="back-btn">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Add / Update Medicine Form -->
+  <div class="medicine-card">
+
+    <h3>
+      {{ editId !== null ? 'Update Medicine' : 'Add New Medicine' }}
+    </h3>
+
+    <form (ngSubmit)="saveMedicine()">
+
+      <div class="form-group">
+        <label>Medicine Name</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="medicine.name"
+          placeholder="Enter Medicine Name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Batch Number</label>
+        <input
+          type="text"
+          name="batch"
+          [(ngModel)]="medicine.batch"
+          placeholder="Enter Batch Number"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Expiry Date</label>
+        <input
+          type="date"
+          name="expiry"
+          [(ngModel)]="medicine.expiry"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Rate</label>
+        <input
+          type="number"
+          name="rate"
+          [(ngModel)]="medicine.rate"
+          placeholder="Enter Rate"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Please wait...' :
+             (editId !== null ? 'Update Medicine' : 'Add Medicine') }}
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          *ngIf="editId !== null"
+          (click)="resetForm()"
+        >
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
+    <p class="success-message" *ngIf="message">
+      {{ message }}
+    </p>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+  </div>
+
+  <!-- Medicine List -->
+  <div class="medicine-list-card">
+
+    <h3>Medicine List</h3>
+
+    <!-- Search -->
+    <div class="search-box">
+
+      <input
+        type="text"
+        name="searchName"
+        [(ngModel)]="searchName"
+        placeholder="Search Medicine Name"
+        (keyup.enter)="search()"
+      />
+
+      <button
+        type="button"
+        (click)="search()"
+        [disabled]="isLoading"
+      >
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="searchName = ''; loadMedicines()"
+        [disabled]="isLoading"
+      >
+        Reset
+      </button>
+
+    </div>
+
+    <!-- List Summary -->
+    <div class="list-toolbar">
+
+      <p class="medicine-count">
+        Total Medicines: {{ medicines.length }}
+      </p>
+
+      <div class="page-size-box">
+        <label for="pageSize">Show:</label>
+
+        <select
+          id="pageSize"
+          name="pageSize"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select>
+
+        <span>entries</span>
+      </div>
+
+    </div>
+
+    <p *ngIf="isLoading" class="loading-message">
+      Loading medicines...
+    </p>
+
+    <!-- Table -->
+    <div class="table-responsive">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine Name</th>
+            <th>Batch</th>
+            <th>Expiry</th>
+            <th>Rate</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of paginatedMedicines">
+
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.batch }}</td>
+            <td>{{ item.expiry | date:'dd-MM-yyyy' }}</td>
+            <td>₹{{ item.rate | number:'1.2-2' }}</td>
+            <td>{{ item.currentStock }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="editMedicine(item)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteMedicine(item.id)"
+              >
+                Delete
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="medicines.length === 0 && !isLoading">
+            <td colspan="7" class="no-data">
+              No medicines found
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="medicines.length > 0">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ medicines.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="page-number"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="changePage(page)"
+        >
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

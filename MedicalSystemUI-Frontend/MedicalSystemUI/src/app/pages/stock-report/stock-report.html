@@ -1,0 +1,224 @@
+
+<div class="stock-report-container">
+
+  <div class="stock-report-header">
+
+    <h2>Medical System - Stock Report</h2>
+
+    <div class="header-actions">
+
+      <button class="print-btn" (click)="printReport()">
+        Print Report
+      </button>
+
+      <a routerLink="/admin-dashboard">
+        ← Back to Dashboard
+      </a>
+
+    </div>
+
+  </div>
+
+  <div class="stock-report-card">
+
+    <div class="report-title">
+
+      <h3>Medicine Stock Details</h3>
+
+      <button
+        class="refresh-btn"
+        (click)="loadStockReport()"
+        [disabled]="isLoading">
+
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+
+      </button>
+
+    </div>
+
+    <p *ngIf="isLoading" class="info-message">
+      Loading Stock Report...
+    </p>
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+    <!-- SEARCH AND PAGE SIZE -->
+
+    <div
+      class="search-toolbar"
+      *ngIf="stockList.length > 0 && !isLoading">
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keyup.enter)="searchStock()"
+          placeholder="Search Medicine, Batch, Expiry, Stock...">
+
+        <button
+          type="button"
+          (click)="searchStock()">
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="reset-btn"
+          (click)="resetSearch()">
+          Reset
+        </button>
+
+      </div>
+
+      <div class="page-size">
+
+        <label>Show:</label>
+
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange()">
+
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+
+      </div>
+
+    </div>
+
+    <p
+      *ngIf="stockList.length === 0 && !isLoading && !errorMessage"
+      class="info-message">
+
+      No Stock Records Found
+
+    </p>
+
+    <!-- STOCK TABLE -->
+
+    <div
+      class="table-wrapper"
+      *ngIf="filteredStockList.length > 0 && !isLoading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine Name</th>
+            <th>Batch</th>
+            <th>Expiry Date</th>
+            <th>Purchase Qty</th>
+            <th>Sale Qty</th>
+            <th>Sale Return Qty</th>
+            <th>Purchase Return Qty</th>
+            <th>Current Stock</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of paginatedStockList">
+
+            <td>{{ item.id }}</td>
+
+            <td>{{ item.name }}</td>
+
+            <td>{{ item.batch }}</td>
+
+            <td>{{ item.expiry | date:'dd-MM-yyyy' }}</td>
+
+            <td>{{ item.purchaseQty }}</td>
+
+            <td>{{ item.saleQty }}</td>
+
+            <td>{{ item.saleReturnQty }}</td>
+
+            <td>{{ item.purchaseReturnQty }}</td>
+
+            <td class="stock-value">
+              {{ item.currentStock }}
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredStockList.length === 0">
+            <td colspan="9" class="no-data">
+              No Matching Stock Records Found
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- NO SEARCH RESULTS -->
+
+    <p
+      *ngIf="stockList.length > 0 && filteredStockList.length === 0 && !isLoading"
+      class="info-message">
+
+      No Matching Stock Records Found
+
+    </p>
+
+    <!-- PAGINATION -->
+
+    <div
+      class="pagination-container"
+      *ngIf="filteredStockList.length > 0 && !isLoading">
+
+      <div class="pagination-info">
+
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredStockList.length }} entries
+
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1 || totalPages === 0">
+
+          Previous
+
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          (click)="changePage(page)"
+          [class.active]="currentPage === page">
+
+          {{ page }}
+
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages || totalPages === 0">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,379 @@
+
+<div class="report-container">
+
+  <div class="report-header">
+    <div>
+      <h1>Purchase Report</h1>
+      <p>Purchase and Purchase Return Summary</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-print" (click)="printReport()">
+        Print Report
+      </button>
+
+      <a routerLink="/admin-dashboard" class="back-link">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Date Filter -->
+
+  <div class="filter-card">
+
+    <div class="filter-group">
+      <label>From Date</label>
+      <input
+        type="date"
+        [(ngModel)]="fromDate"
+        (change)="onDateChange()">
+    </div>
+
+    <div class="filter-group">
+      <label>To Date</label>
+      <input
+        type="date"
+        [(ngModel)]="toDate"
+        (change)="onDateChange()">
+    </div>
+
+    <button class="btn btn-refresh" (click)="refreshReport()">
+      Refresh
+    </button>
+
+  </div>
+
+  <!-- Error Message -->
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+
+  <div class="loading-message" *ngIf="isLoading">
+    Loading Purchase Report...
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage">
+
+    <!-- Summary Cards -->
+
+    <div class="summary-grid">
+
+      <div class="summary-card purchase-card">
+        <h3>Total Purchase Qty</h3>
+        <h2>{{ totalPurchaseQty }}</h2>
+        <p>Purchased Quantity</p>
+      </div>
+
+      <div class="summary-card purchase-card">
+        <h3>Total Purchase Amount</h3>
+        <h2>₹{{ totalPurchaseAmount | number:'1.2-2' }}</h2>
+        <p>Gross Purchase</p>
+      </div>
+
+      <div class="summary-card return-card">
+        <h3>Purchase Return Qty</h3>
+        <h2>{{ totalReturnQty }}</h2>
+        <p>Returned Quantity</p>
+      </div>
+
+      <div class="summary-card return-card">
+        <h3>Purchase Return Amount</h3>
+        <h2>₹{{ totalReturnAmount | number:'1.2-2' }}</h2>
+        <p>Returned Amount</p>
+      </div>
+
+      <div class="summary-card net-card">
+        <h3>Net Purchase Qty</h3>
+        <h2>{{ netQty }}</h2>
+        <p>Purchase - Return</p>
+      </div>
+
+      <div class="summary-card net-card">
+        <h3>Net Purchase Amount</h3>
+        <h2>₹{{ netAmount | number:'1.2-2' }}</h2>
+        <p>Final Purchase Amount</p>
+      </div>
+
+    </div>
+
+    <!-- Purchase Details -->
+
+    <div class="table-card">
+
+      <div class="section-header">
+        <h2>Purchase Details</h2>
+        <span>Total Records: {{ purchaseList.length }}</span>
+      </div>
+
+      <!-- Purchase Search and Page Size -->
+
+      <div class="table-controls" *ngIf="purchaseList.length > 0">
+
+        <div class="search-section">
+          <label for="purchaseSearch">Search Purchases:</label>
+
+          <input
+            type="text"
+            id="purchaseSearch"
+            [(ngModel)]="purchaseSearchText"
+            (input)="searchPurchases()"
+            placeholder="Search ID, supplier, medicine, date...">
+
+          <button
+            type="button"
+            class="btn btn-reset"
+            (click)="resetPurchaseSearch()">
+            Reset
+          </button>
+        </div>
+
+        <div class="page-size-section">
+          <label for="purchasePageSize">Show:</label>
+
+          <select
+            id="purchasePageSize"
+            [ngModel]="purchasePageSize"
+            (ngModelChange)="onPurchasePageSizeChange($event)">
+
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+
+          </select>
+
+          <span>entries</span>
+        </div>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Purchase ID</th>
+              <th>Date</th>
+              <th>Supplier</th>
+              <th>Medicine</th>
+              <th>Quantity</th>
+              <th>Rate</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of paginatedPurchaseList">
+              <td>{{ item.id }}</td>
+              <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+              <td>{{ item.supplier }}</td>
+              <td>{{ item.medicine?.trim() }}</td>
+              <td>{{ item.qty }}</td>
+              <td>₹{{ item.rate | number:'1.2-2' }}</td>
+              <td>₹{{ item.amount | number:'1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="purchaseList.length === 0">
+              <td colspan="7" class="no-data">
+                No Purchase Records Found
+              </td>
+            </tr>
+
+            <tr *ngIf="purchaseList.length > 0 && filteredPurchaseList.length === 0">
+              <td colspan="7" class="no-data">
+                No Matching Purchase Records Found
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <!-- Purchase Pagination -->
+
+      <div
+        class="pagination-container"
+        *ngIf="filteredPurchaseList.length > 0">
+
+        <div class="pagination-info">
+          Showing {{ purchaseStartRecord }} to {{ purchaseEndRecord }}
+          of {{ filteredPurchaseList.length }} entries
+        </div>
+
+        <div class="pagination-buttons">
+
+          <button
+            type="button"
+            (click)="previousPurchasePage()"
+            [disabled]="purchaseCurrentPage === 1">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            *ngFor="let page of purchasePageNumbers"
+            (click)="changePurchasePage(page)"
+            [class.active]="purchaseCurrentPage === page">
+            {{ page }}
+          </button>
+
+          <button
+            type="button"
+            (click)="nextPurchasePage()"
+            [disabled]="purchaseCurrentPage === purchaseTotalPages">
+            Next
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Purchase Return Details -->
+
+    <div class="table-card">
+
+      <div class="section-header">
+        <h2>Purchase Return Details</h2>
+        <span>Total Records: {{ returnList.length }}</span>
+      </div>
+
+      <!-- Purchase Return Search and Page Size -->
+
+      <div class="table-controls" *ngIf="returnList.length > 0">
+
+        <div class="search-section">
+          <label for="returnSearch">Search Returns:</label>
+
+          <input
+            type="text"
+            id="returnSearch"
+            [(ngModel)]="returnSearchText"
+            (input)="searchReturns()"
+            placeholder="Search return ID, purchase ID, medicine...">
+
+          <button
+            type="button"
+            class="btn btn-reset"
+            (click)="resetReturnSearch()">
+            Reset
+          </button>
+        </div>
+
+        <div class="page-size-section">
+          <label for="returnPageSize">Show:</label>
+
+          <select
+            id="returnPageSize"
+            [ngModel]="returnPageSize"
+            (ngModelChange)="onReturnPageSizeChange($event)">
+
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+
+          </select>
+
+          <span>entries</span>
+        </div>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Return ID</th>
+              <th>Purchase ID</th>
+              <th>Date</th>
+              <th>Supplier</th>
+              <th>Medicine</th>
+              <th>Return Qty</th>
+              <th>Rate</th>
+              <th>Return Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of paginatedReturnList">
+              <td>{{ item.returnId }}</td>
+              <td>{{ item.purchaseId }}</td>
+              <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+              <td>{{ item.supplier }}</td>
+              <td>{{ item.medicine?.trim() }}</td>
+              <td>{{ item.returnQty }}</td>
+              <td>₹{{ item.rate | number:'1.2-2' }}</td>
+              <td>₹{{ item.returnAmount | number:'1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="returnList.length === 0">
+              <td colspan="8" class="no-data">
+                No Purchase Return Records Found
+              </td>
+            </tr>
+
+            <tr *ngIf="returnList.length > 0 && filteredReturnList.length === 0">
+              <td colspan="8" class="no-data">
+                No Matching Purchase Return Records Found
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <!-- Purchase Return Pagination -->
+
+      <div
+        class="pagination-container"
+        *ngIf="filteredReturnList.length > 0">
+
+        <div class="pagination-info">
+          Showing {{ returnStartRecord }} to {{ returnEndRecord }}
+          of {{ filteredReturnList.length }} entries
+        </div>
+
+        <div class="pagination-buttons">
+
+          <button
+            type="button"
+            (click)="previousReturnPage()"
+            [disabled]="returnCurrentPage === 1">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            *ngFor="let page of returnPageNumbers"
+            (click)="changeReturnPage(page)"
+            [class.active]="returnCurrentPage === page">
+            {{ page }}
+          </button>
+
+          <button
+            type="button"
+            (click)="nextReturnPage()"
+            [disabled]="returnCurrentPage === returnTotalPages">
+            Next
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</div>

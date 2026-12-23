@@ -1,0 +1,384 @@
+
+.stock-report-container {
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #f1f4f8;
+  box-sizing: border-box;
+}
+
+.stock-report-header {
+  max-width: 1400px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.stock-report-header h2 {
+  margin: 0;
+  color: #243247;
+  font-size: 26px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-actions a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.header-actions a:hover {
+  text-decoration: underline;
+}
+
+.stock-report-card {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+.report-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.report-title h3 {
+  margin: 0;
+  color: #243247;
+  font-size: 21px;
+}
+
+/* HEADER BUTTONS */
+
+.print-btn,
+.refresh-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.print-btn {
+  background: #2563eb;
+}
+
+.print-btn:hover {
+  background: #1d4ed8;
+}
+
+.refresh-btn {
+  background: #15803d;
+}
+
+.refresh-btn:hover {
+  background: #166534;
+}
+
+.refresh-btn:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+.info-message {
+  color: #2563eb;
+  padding: 15px 0;
+}
+
+.error-message {
+  color: #dc2626;
+  font-weight: 600;
+  padding: 15px 0;
+}
+
+/* SEARCH TOOLBAR */
+
+.search-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 280px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 150px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.search-box input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.search-box button {
+  padding: 11px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-box button:hover {
+  background: #1d4ed8;
+}
+
+.search-box .reset-btn {
+  background: #64748b;
+}
+
+.search-box .reset-btn:hover {
+  background: #475569;
+}
+
+/* PAGE SIZE */
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.page-size select {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+}
+
+/* TABLE */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.stock-report-card table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+}
+
+.stock-report-card th,
+.stock-report-card td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.stock-report-card th {
+  background: #eff6ff;
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.stock-report-card td {
+  color: #374151;
+}
+
+.stock-report-card tbody tr:hover {
+  background: #f8fafc;
+}
+
+.stock-value {
+  font-weight: 700;
+  color: #15803d !important;
+}
+
+.no-data {
+  text-align: center !important;
+  padding: 25px !important;
+  color: #64748b !important;
+}
+
+/* PAGINATION */
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.pagination-info {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination-buttons button {
+  min-width: 36px;
+  padding: 8px 12px;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.pagination-buttons button.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.pagination-buttons button:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .search-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page-size {
+    justify-content: flex-start;
+  }
+
+  .pagination-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .stock-report-container {
+    padding: 20px 12px;
+  }
+
+  .stock-report-card {
+    padding: 18px;
+  }
+
+  .stock-report-header h2 {
+    font-size: 22px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex-wrap: wrap;
+  }
+
+  .search-box input {
+    flex-basis: 100%;
+  }
+
+  .search-box button {
+    flex: 1;
+  }
+
+  .pagination-buttons {
+    gap: 4px;
+  }
+}
+
+/* PRINT */
+
+@media print {
+  .stock-report-container {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .stock-report-header {
+    display: block;
+  }
+
+  .header-actions,
+  .refresh-btn,
+  .search-toolbar,
+  .pagination-container {
+    display: none !important;
+  }
+
+  .stock-report-card {
+    max-width: 100%;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .table-wrapper {
+    overflow: visible;
+  }
+
+  .stock-report-card table {
+    min-width: 100%;
+    font-size: 10px;
+  }
+
+  .stock-report-card th,
+  .stock-report-card td {
+    padding: 7px 5px;
+  }
+}

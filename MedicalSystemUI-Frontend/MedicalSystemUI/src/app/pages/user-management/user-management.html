@@ -1,0 +1,70 @@
+<div class="user-management-container">
+
+  <div class="user-management-card">
+
+    <h2>Create New User</h2>
+
+    <form (ngSubmit)="createUser()">
+
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          name="username"
+          [(ngModel)]="username"
+          placeholder="Enter Username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter Password"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Confirm Password"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role" [(ngModel)]="role">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+
+      <p class="success-message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Creating...' : 'Create User' }}
+      </button>
+
+    </form>
+
+    <a routerLink="/admin-dashboard" class="back-link">
+      ← Back to Dashboard
+    </a>
+
+  </div>
+
+</div>

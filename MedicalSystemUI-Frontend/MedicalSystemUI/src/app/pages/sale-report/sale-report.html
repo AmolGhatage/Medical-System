@@ -1,0 +1,247 @@
+
+<div class="report-container">
+
+  <header class="report-header">
+    <div>
+      <h2>Medical System - Sale Report</h2>
+      <p>View and analyze medicine sales transactions</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="print-btn" (click)="printReport()">
+        Print Report
+      </button>
+
+      <a routerLink="/admin-dashboard">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </header>
+
+  <div class="report-card">
+
+    <div class="report-toolbar">
+      <div>
+        <h3>Sales Details</h3>
+        <p>Filter sales transactions by date range</p>
+      </div>
+
+      <div class="filter-section">
+
+        <div class="date-field">
+          <label for="fromDate">From Date</label>
+          <input
+            type="date"
+            id="fromDate"
+            [(ngModel)]="fromDate"
+            (change)="onDateChange()">
+        </div>
+
+        <div class="date-field">
+          <label for="toDate">To Date</label>
+          <input
+            type="date"
+            id="toDate"
+            [(ngModel)]="toDate"
+            (change)="onDateChange()">
+        </div>
+
+        <button class="refresh-btn" (click)="refreshReport()">
+          Refresh
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+
+    <div class="summary-section" *ngIf="!isLoading && !errorMessage">
+
+      <div class="summary-card">
+        <span>Total Sales Transactions</span>
+        <h2>{{ saleList.length }}</h2>
+      </div>
+
+      <div class="summary-card">
+        <span>Total Sales Quantity</span>
+        <h2>{{ totalQty }}</h2>
+      </div>
+
+      <div class="summary-card amount-card">
+        <span>Total Sales Amount</span>
+        <h2>₹ {{ totalAmount | number:'1.2-2' }}</h2>
+      </div>
+
+    </div>
+
+    <!-- Loading Message -->
+
+    <p *ngIf="isLoading" class="info-message">
+      Loading Sale Report...
+    </p>
+
+    <!-- Error Message -->
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+    <!-- No Records Message -->
+
+    <p
+      *ngIf="saleList.length === 0 && !isLoading && !errorMessage"
+      class="info-message">
+      No Sales Records Found for Selected Date Range
+    </p>
+
+    <!-- Search and Pagination -->
+
+    <div class="table-controls" *ngIf="saleList.length > 0 && !isLoading">
+
+      <div class="search-section">
+        <label for="searchSale">Search Sales:</label>
+
+        <input
+          type="text"
+          id="searchSale"
+          [(ngModel)]="searchText"
+          (input)="searchSales()"
+          placeholder="Search by ID, medicine, date, quantity...">
+
+        <button
+          type="button"
+          class="reset-btn"
+          (click)="resetSearch()">
+          Reset
+        </button>
+      </div>
+
+      <div class="page-size-section">
+        <label for="pageSize">Show:</label>
+
+        <select
+          id="pageSize"
+          [ngModel]="pageSize"
+          (ngModelChange)="onPageSizeChange($event)">
+
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+      </div>
+
+    </div>
+
+    <!-- Sales Table -->
+
+    <div
+      class="table-wrapper"
+      *ngIf="filteredSaleList.length > 0 && !isLoading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Sale ID</th>
+            <th>Date</th>
+            <th>Medicine Name</th>
+            <th>Quantity</th>
+            <th>Rate (₹)</th>
+            <th>Total Amount (₹)</th>
+            <th>Sold By</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of paginatedSaleList">
+
+            <td>{{ item.id }}</td>
+
+            <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+
+            <td class="medicine-name">
+              {{ item.medicine?.trim() }}
+            </td>
+
+            <td>{{ item.qty }}</td>
+
+            <td>{{ item.rate | number:'1.2-2' }}</td>
+
+            <td class="amount">
+              {{ item.amount | number:'1.2-2' }}
+            </td>
+
+            <td>{{ item.soldBy }}</td>
+
+          </tr>
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td colspan="3">Grand Total</td>
+            <td>{{ totalQty }}</td>
+            <td>—</td>
+            <td class="amount">
+              ₹ {{ totalAmount | number:'1.2-2' }}
+            </td>
+            <td>—</td>
+          </tr>
+        </tfoot>
+
+      </table>
+
+    </div>
+
+    <!-- No Search Results -->
+
+    <p
+      *ngIf="saleList.length > 0 && filteredSaleList.length === 0 && !isLoading"
+      class="info-message">
+      No Matching Sales Records Found
+    </p>
+
+    <!-- Pagination Information -->
+
+    <div
+      class="pagination-container"
+      *ngIf="filteredSaleList.length > 0 && !isLoading">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredSaleList.length }} entries
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          (click)="changePage(page)"
+          [class.active]="currentPage === page">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage === totalPages">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

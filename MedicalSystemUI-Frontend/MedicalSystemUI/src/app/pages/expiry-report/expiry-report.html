@@ -1,0 +1,217 @@
+
+<div class="report-container">
+
+  <header class="report-header">
+    <div>
+      <h2>Medical System - Expiry Report</h2>
+      <p>Monitor expired and upcoming expiry medicines</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="print-btn" (click)="printReport()">
+        Print Report
+      </button>
+
+      <a routerLink="/admin-dashboard">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </header>
+
+  <div class="report-card">
+
+    <div class="report-toolbar">
+      <div>
+        <h3>Medicine Expiry Details</h3>
+        <p>Medicines expired or expiring within selected days</p>
+      </div>
+
+      <div class="filter-section">
+        <label for="expiryDays">Expiry Period</label>
+
+        <select
+          id="expiryDays"
+          [value]="days"
+          (change)="onDaysChange($any($event.target).value)">
+
+          <option value="30">Next 30 Days</option>
+          <option value="60">Next 60 Days</option>
+          <option value="90">Next 90 Days</option>
+          <option value="180">Next 180 Days</option>
+          <option value="365">Next 365 Days</option>
+
+        </select>
+
+        <button
+          class="refresh-btn"
+          (click)="loadExpiryReport()">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="summary-section"
+         *ngIf="!isLoading && !errorMessage">
+
+      <div class="summary-card">
+        <span>Total Expiry Items</span>
+        <h2>{{ expiryList.length }}</h2>
+      </div>
+
+      <div class="summary-card danger">
+        <span>Expired Medicines</span>
+        <h2>
+          {{ expiryList.filter(item => getExpiryStatus(item.expiry) === 'Expired').length }}
+        </h2>
+      </div>
+
+    </div>
+
+    <div class="search-toolbar" *ngIf="expiryList.length > 0">
+
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search by medicine, batch, expiry date or status..."
+          [(ngModel)]="searchText"
+          (input)="searchExpiry()">
+      </div>
+
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="resetSearch()">
+        Reset
+      </button>
+
+      <div class="page-size-section">
+        <label for="pageSize">Show</label>
+
+        <select
+          id="pageSize"
+          [value]="pageSize"
+          (change)="onPageSizeChange($any($event.target).value)">
+
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+      </div>
+
+    </div>
+
+    <p *ngIf="isLoading" class="info-message">
+      Loading Expiry Report...
+    </p>
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+    <p
+      *ngIf="expiryList.length === 0 && !isLoading && !errorMessage"
+      class="info-message">
+      No Expired or Upcoming Expiry Medicines Found
+    </p>
+
+    <p
+      *ngIf="expiryList.length > 0 && filteredExpiryList.length === 0"
+      class="info-message">
+      No matching medicines found
+    </p>
+
+    <div
+      class="table-wrapper"
+      *ngIf="filteredExpiryList.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine Name</th>
+            <th>Batch</th>
+            <th>Expiry Date</th>
+            <th>Current Stock</th>
+            <th>Expiry Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of paginatedExpiryList">
+
+            <td>{{ item.id }}</td>
+
+            <td class="medicine-name">
+              {{ item.name.trim() }}
+            </td>
+
+            <td>{{ item.batch }}</td>
+
+            <td>{{ item.expiry | date:'dd-MM-yyyy' }}</td>
+
+            <td>{{ item.currentStock }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.expired]="getExpiryStatus(item.expiry) === 'Expired'"
+                [class.expiring]="getExpiryStatus(item.expiry) === 'Expiring Soon'">
+
+                {{ getExpiryStatus(item.expiry) }}
+
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div
+      class="pagination-section"
+      *ngIf="filteredExpiryList.length > 0">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredExpiryList.length }} entries
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="page-number"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="changePage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

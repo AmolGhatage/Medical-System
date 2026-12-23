@@ -1,0 +1,210 @@
+
+<div class="report-container">
+
+  <header class="report-header">
+    <div>
+      <h2>Medical System - Low Stock Report</h2>
+      <p>Monitor medicines with low or zero stock</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="print-btn" (click)="printReport()">
+        Print Report
+      </button>
+
+      <a routerLink="/admin-dashboard">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </header>
+
+  <div class="report-card">
+
+    <div class="report-toolbar">
+      <div>
+        <h3>Low Stock Medicine Details</h3>
+        <p>Medicines with stock below the selected limit</p>
+      </div>
+
+      <div class="filter-section">
+        <label for="stockLimit">Stock Limit</label>
+
+        <select
+          id="stockLimit"
+          [value]="limit"
+          (change)="onLimitChange($any($event.target).value)">
+
+          <option value="5">Below 5</option>
+          <option value="10">Below 10</option>
+          <option value="15">Below 15</option>
+          <option value="20">Below 20</option>
+          <option value="50">Below 50</option>
+
+        </select>
+
+        <button
+          class="refresh-btn"
+          (click)="loadLowStockReport()">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="summary-section" *ngIf="!isLoading && !errorMessage">
+
+      <div class="summary-card">
+        <span>Total Low Stock Items</span>
+        <h2>{{ stockList.length }}</h2>
+      </div>
+
+      <div class="summary-card danger">
+        <span>Out of Stock Items</span>
+        <h2>
+          {{ stockList.filter(item => item.currentStock <= 0).length }}
+        </h2>
+      </div>
+
+    </div>
+
+    <div class="search-toolbar" *ngIf="stockList.length > 0">
+
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search by medicine, batch, expiry, stock or status..."
+          [(ngModel)]="searchText"
+          (input)="searchLowStock()">
+      </div>
+
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="resetSearch()">
+        Reset
+      </button>
+
+      <div class="page-size-section">
+        <label for="pageSize">Show</label>
+
+        <select
+          id="pageSize"
+          [value]="pageSize"
+          (change)="onPageSizeChange($any($event.target).value)">
+
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+
+        </select>
+
+        <span>entries</span>
+      </div>
+
+    </div>
+
+    <p *ngIf="isLoading" class="info-message">
+      Loading Low Stock Report...
+    </p>
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+    <p
+      *ngIf="stockList.length === 0 && !isLoading && !errorMessage"
+      class="info-message">
+      No Low Stock Medicines Found
+    </p>
+
+    <p
+      *ngIf="stockList.length > 0 && filteredLowStockList.length === 0"
+      class="info-message">
+      No matching medicines found
+    </p>
+
+    <div
+      class="table-wrapper"
+      *ngIf="filteredLowStockList.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine Name</th>
+            <th>Current Stock</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of paginatedLowStockList">
+
+            <td>{{ item.id }}</td>
+
+            <td class="medicine-name">
+              {{ item.name.trim() }}
+            </td>
+
+            <td>{{ item.currentStock }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.out-of-stock]="item.currentStock <= 0"
+                [class.low-stock]="item.currentStock > 0">
+
+                {{ getStockStatus(item.currentStock) }}
+
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div
+      class="pagination-section"
+      *ngIf="filteredLowStockList.length > 0">
+
+      <div class="pagination-info">
+        Showing {{ startRecord }} to {{ endRecord }}
+        of {{ filteredLowStockList.length }} entries
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="page-number"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="changePage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

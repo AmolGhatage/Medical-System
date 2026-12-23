@@ -1,0 +1,398 @@
+
+.purchase-return-container {
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #f1f4f8;
+  box-sizing: border-box;
+}
+
+.purchase-return-header {
+  max-width: 1200px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.purchase-return-header h2 {
+  margin: 0;
+  color: #243247;
+  font-size: 26px;
+}
+
+.purchase-return-header a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.purchase-return-header a:hover {
+  text-decoration: underline;
+}
+
+.purchase-return-card,
+.purchase-return-list-card {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 25px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+.purchase-return-card h3,
+.purchase-return-list-card h3 {
+  margin: 0 0 22px;
+  color: #243247;
+  font-size: 21px;
+}
+
+/* FORM */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #374151;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+/* PURCHASE DETAILS */
+
+.purchase-details {
+  margin: 20px 0;
+  padding: 18px;
+  background: #eff6ff;
+  border-left: 4px solid #2563eb;
+  border-radius: 7px;
+}
+
+.purchase-details h4 {
+  margin: 0 0 12px;
+  color: #1e40af;
+}
+
+.purchase-details p {
+  margin: 8px 0;
+  color: #374151;
+}
+
+/* FORM BUTTON */
+
+.purchase-return-card button {
+  padding: 12px 24px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.purchase-return-card button:hover {
+  background: #1d4ed8;
+}
+
+.purchase-return-card button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+.success-message {
+  margin-top: 18px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.error-message {
+  margin-top: 18px;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.info-message {
+  color: #2563eb;
+  margin-bottom: 15px;
+}
+
+/* SEARCH TOOLBAR */
+
+.search-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 280px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 150px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.search-box input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.search-box button {
+  padding: 11px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-box button:hover {
+  background: #1d4ed8;
+}
+
+.search-box .reset-btn {
+  background: #64748b;
+}
+
+.search-box .reset-btn:hover {
+  background: #475569;
+}
+
+/* PAGE SIZE */
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.page-size select {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+}
+
+/* TABLE */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.purchase-return-list-card table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+.purchase-return-list-card th,
+.purchase-return-list-card td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.purchase-return-list-card th {
+  background: #eff6ff;
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.purchase-return-list-card td {
+  color: #374151;
+}
+
+.purchase-return-list-card tbody tr:hover {
+  background: #f8fafc;
+}
+
+.no-data {
+  text-align: center !important;
+  padding: 25px !important;
+  color: #64748b !important;
+}
+
+/* PAGINATION */
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.pagination-info {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination-buttons button {
+  min-width: 36px;
+  padding: 8px 12px;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.pagination-buttons button.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.pagination-buttons button:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .search-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page-size {
+    justify-content: flex-start;
+  }
+
+  .pagination-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .purchase-return-container {
+    padding: 20px 12px;
+  }
+
+  .purchase-return-card,
+  .purchase-return-list-card {
+    padding: 18px;
+  }
+
+  .purchase-return-header h2 {
+    font-size: 22px;
+  }
+
+  .search-box {
+    flex-wrap: wrap;
+  }
+
+  .search-box input {
+    flex-basis: 100%;
+  }
+
+  .search-box button {
+    flex: 1;
+  }
+
+  .pagination-buttons {
+    gap: 4px;
+  }
+}
+
+/* PRINT */
+
+@media print {
+  .purchase-return-container {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .purchase-return-header a,
+  .purchase-return-card,
+  .search-toolbar,
+  .pagination-container {
+    display: none !important;
+  }
+
+  .purchase-return-list-card {
+    max-width: 100%;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .table-wrapper {
+    overflow: visible;
+  }
+
+  .purchase-return-list-card table {
+    min-width: 100%;
+  }
+}

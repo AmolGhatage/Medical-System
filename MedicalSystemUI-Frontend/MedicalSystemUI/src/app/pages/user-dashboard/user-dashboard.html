@@ -1,0 +1,1284 @@
+
+<div class="dashboard-container">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div>
+      <h2>Medical System - User</h2>
+      <p>Medicine Inventory & Sales Portal</p>
+    </div>
+
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <h3>User Menu</h3>
+
+      <ul>
+        <li [class.active]="activeSection === 'dashboard'"
+            (click)="showSection('dashboard')">
+          <span>📊</span> Dashboard
+        </li>
+
+        <li [class.active]="activeSection === 'medicines'"
+            (click)="showSection('medicines')">
+          <span>💊</span> Medicine Inventory
+        </li>
+
+        <li [class.active]="activeSection === 'suppliers'"
+            (click)="showSection('suppliers')">
+          <span>🏢</span> Suppliers
+        </li>
+
+        <li [class.active]="activeSection === 'sales'"
+            (click)="showSection('sales')">
+          <span>🛒</span> Sales
+        </li>
+
+        <li [class.active]="activeSection === 'sale-return'"
+            (click)="showSection('sale-return')">
+          <span>↩️</span> Sale Return
+        </li>
+      </ul>
+
+      <h3 class="reports-heading">Reports</h3>
+
+      <ul>
+        <li [class.active]="activeSection === 'stock-report'"
+            (click)="showSection('stock-report')">
+          <span>📦</span> Stock Report
+        </li>
+
+        <li [class.active]="activeSection === 'low-stock'"
+            (click)="showSection('low-stock')">
+          <span>⚠️</span> Low Stock Report
+        </li>
+
+        <li [class.active]="activeSection === 'expiry-report'"
+            (click)="showSection('expiry-report')">
+          <span>📅</span> Expiry Report
+        </li>
+      </ul>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Dashboard -->
+      <section *ngIf="activeSection === 'dashboard'">
+
+        <section class="welcome-header">
+          <div>
+            <h1>Welcome User!</h1>
+            <p>Role: User</p>
+            <p>Medical System Dashboard Overview</p>
+          </div>
+
+          <button class="refresh-btn"
+                  (click)="loadMedicines()"
+                  [disabled]="isLoading">
+            {{ isLoading ? 'Loading...' : 'Refresh Dashboard' }}
+          </button>
+        </section>
+
+        <div class="error-message" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="loading-message" *ngIf="isLoading">
+          Loading Dashboard...
+        </div>
+
+        <section class="summary-grid" *ngIf="!isLoading">
+
+          <div class="summary-card medicine-card">
+            <div class="card-icon">💊</div>
+            <div>
+              <h3>Total Medicines</h3>
+              <h2>{{ totalMedicines }}</h2>
+              <p>Registered Medicines</p>
+            </div>
+          </div>
+
+          <div class="summary-card stock-card">
+            <div class="card-icon">📦</div>
+            <div>
+              <h3>Available Medicines</h3>
+              <h2>{{ availableMedicines }}</h2>
+              <p>Medicines In Stock</p>
+            </div>
+          </div>
+
+          <div class="summary-card quantity-card">
+            <div class="card-icon">📊</div>
+            <div>
+              <h3>Total Stock</h3>
+              <h2>{{ totalStock }}</h2>
+              <p>Total Available Units</p>
+            </div>
+          </div>
+
+        </section>
+      </section>
+
+      <!-- Medicine Inventory -->
+      <section class="medicine-section"
+               *ngIf="activeSection === 'medicines'">
+
+        <div class="section-header">
+          <div>
+            <h2>Medicine Inventory</h2>
+            <p>View available medicines and stock details</p>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input type="text"
+                 placeholder="Search by Medicine Name or Batch Number..."
+                 [(ngModel)]="searchText"
+                 (input)="applySearch()">
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetSearch()">
+            Reset
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Medicine Name</th>
+                <th>Batch</th>
+                <th>Expiry Date</th>
+                <th>Rate</th>
+                <th>Available Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let medicine of filteredMedicines">
+                <td>{{ medicine.id }}</td>
+                <td class="medicine-name">{{ medicine.name }}</td>
+                <td>{{ medicine.batch }}</td>
+                <td>{{ medicine.expiry | date:'dd-MM-yyyy' }}</td>
+                <td>₹{{ medicine.rate | number:'1.2-2' }}</td>
+                <td>{{ medicine.currentStock }}</td>
+
+                <td>
+                  <span class="status-badge"
+                        [class.available]="medicine.currentStock > 0"
+                        [class.unavailable]="medicine.currentStock <= 0">
+                    {{ medicine.currentStock > 0 ? 'Available' : 'Out of Stock' }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="filteredMedicines.length === 0">
+                <td colspan="7" class="no-data">
+                  No medicines found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          Total Records: {{ filteredMedicines.length }}
+        </div>
+
+      </section>
+
+      <!-- Suppliers View Only -->
+      <section class="supplier-list-card"
+               *ngIf="activeSection === 'suppliers'">
+
+        <div class="section-header">
+          <div>
+            <h2>Supplier List</h2>
+            <p>View registered supplier details</p>
+          </div>
+
+          <span class="view-only-badge">View Only</span>
+        </div>
+
+        <div class="search-box">
+          <input type="text"
+                 name="supplierSearchText"
+                 [(ngModel)]="supplierSearchText"
+                 placeholder="Search by Supplier Name, Type or Phone"
+                 (keyup.enter)="searchSuppliers()">
+
+          <button type="button" (click)="searchSuppliers()">
+            Search
+          </button>
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetSupplierSearch()">
+            Reset
+          </button>
+        </div>
+
+        <div class="list-toolbar">
+          <p class="supplier-count">
+            Total Suppliers: {{ filteredSuppliers.length }}
+          </p>
+
+          <div class="page-size-box">
+            <label for="supplierPageSize">Show:</label>
+
+            <select id="supplierPageSize"
+                    name="supplierPageSize"
+                    [(ngModel)]="supplierPageSize"
+                    (ngModelChange)="onSupplierPageSizeChange()">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+            </select>
+
+            <span>entries</span>
+          </div>
+        </div>
+
+        <p *ngIf="supplierErrorMessage" class="error-message">
+          {{ supplierErrorMessage }}
+        </p>
+
+        <p *ngIf="supplierLoading" class="loading-message">
+          Loading suppliers...
+        </p>
+
+        <div class="table-responsive" *ngIf="!supplierLoading">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Supplier Name</th>
+                <th>Type</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let supplier of paginatedSuppliers">
+                <td>{{ supplier.id }}</td>
+                <td>{{ supplier.name }}</td>
+                <td>{{ supplier.type }}</td>
+                <td>{{ supplier.phone }}</td>
+              </tr>
+
+              <tr *ngIf="filteredSuppliers.length === 0">
+                <td colspan="4" class="no-data">
+                  No suppliers found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-container"
+             *ngIf="!supplierLoading && filteredSuppliers.length > 0">
+
+          <div class="pagination-info">
+            Showing {{ supplierStartRecord }} to {{ supplierEndRecord }}
+            of {{ filteredSuppliers.length }} entries
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="previousSupplierPage()"
+                    [disabled]="supplierCurrentPage === 1">
+              Previous
+            </button>
+
+            <button type="button"
+                    class="page-number"
+                    *ngFor="let page of supplierPageNumbers"
+                    [class.active]="supplierCurrentPage === page"
+                    (click)="changeSupplierPage(page)">
+              {{ page }}
+            </button>
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="nextSupplierPage()"
+                    [disabled]="supplierCurrentPage === supplierTotalPages">
+              Next
+            </button>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Sales Add / View -->
+      <section class="user-sales-section"
+               *ngIf="activeSection === 'sales'">
+
+        <div class="section-header">
+          <div>
+            <h2>Sales Management</h2>
+            <p>Add new sales and view sales transactions</p>
+          </div>
+
+          <span class="view-only-badge">Add / View</span>
+        </div>
+
+        <!-- New Sale -->
+        <div class="sale-card">
+
+          <h3>New Sale</h3>
+
+          <div *ngIf="saleMessage" class="success-message">
+            {{ saleMessage }}
+          </div>
+
+          <div *ngIf="saleErrorMessage" class="error-message">
+            {{ saleErrorMessage }}
+          </div>
+
+          <div *ngIf="saleDataLoading" class="loading-message">
+            Loading sales data...
+          </div>
+
+          <div class="form-group">
+            <label>Select Medicine</label>
+
+            <select [(ngModel)]="medicineId"
+                    (change)="onMedicineChange()"
+                    [disabled]="saleDataLoading || saleLoading">
+
+              <option [ngValue]="null">-- Select Medicine --</option>
+
+              <option *ngFor="let medicine of medicines"
+                      [ngValue]="medicine.id"
+                      [disabled]="medicine.currentStock <= 0">
+                {{ medicine.name }} - Stock: {{ medicine.currentStock }}
+              </option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Quantity</label>
+
+            <input type="number"
+                   [(ngModel)]="qty"
+                   (input)="calculateTotal()"
+                   min="1"
+                   placeholder="Enter Quantity"
+                   [disabled]="saleLoading">
+          </div>
+
+          <div class="form-group">
+            <label>Rate</label>
+            <input type="number" [value]="rate" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Total Amount</label>
+            <input type="number" [value]="totalAmount" readonly>
+          </div>
+
+          <button type="button"
+                  class="sale-submit-btn"
+                  (click)="saveSale()"
+                  [disabled]="saleLoading || saleDataLoading">
+            {{ saleLoading ? 'Processing...' : 'Save Sale' }}
+          </button>
+
+        </div>
+
+        <!-- Sale List -->
+        <div class="sale-list-card">
+
+          <h3>Sale List</h3>
+
+          <div class="search-toolbar">
+
+            <div class="search-box">
+              <input type="text"
+                     [(ngModel)]="saleSearchText"
+                     (keyup.enter)="searchSales()"
+                     placeholder="Search by Medicine, Sale ID, Date, Sold By...">
+
+              <button type="button" (click)="searchSales()">
+                Search
+              </button>
+
+              <button type="button"
+                      class="reset-btn"
+                      (click)="resetSaleSearch()">
+                Reset
+              </button>
+            </div>
+
+            <div class="page-size">
+              <label>Show:</label>
+
+              <select [(ngModel)]="salePageSize"
+                      (change)="onSalePageSizeChange()">
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="25">25</option>
+                <option [ngValue]="50">50</option>
+              </select>
+
+              <span>entries</span>
+            </div>
+
+          </div>
+
+          <div *ngIf="saleDataLoading" class="loading-message">
+            Loading sales...
+          </div>
+
+          <div class="table-wrapper" *ngIf="!saleDataLoading">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Medicine Name</th>
+                  <th>Quantity</th>
+                  <th>Rate</th>
+                  <th>Total</th>
+                  <th>Sold By</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let sale of paginatedSales">
+                  <td>{{ sale.id }}</td>
+                  <td>{{ sale.date | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ getMedicineName(sale.medicineId) }}</td>
+                  <td>{{ sale.qty }}</td>
+                  <td>₹{{ sale.rate | number:'1.2-2' }}</td>
+                  <td>₹{{ sale.qty * sale.rate | number:'1.2-2' }}</td>
+                  <td>{{ sale.soldBy }}</td>
+                </tr>
+
+                <tr *ngIf="filteredSales.length === 0">
+                  <td colspan="7" class="no-data">
+                    No Sales Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-container"
+               *ngIf="!saleDataLoading && filteredSales.length > 0">
+
+            <div class="pagination-info">
+              Showing {{ saleStartRecord }} to {{ saleEndRecord }}
+              of {{ filteredSales.length }} entries
+            </div>
+
+            <div class="pagination-buttons">
+
+              <button type="button"
+                      class="page-btn"
+                      (click)="previousSalePage()"
+                      [disabled]="saleCurrentPage === 1 || saleTotalPages === 0">
+                Previous
+              </button>
+
+              <button type="button"
+                      class="page-number"
+                      *ngFor="let page of salePageNumbers"
+                      [class.active]="saleCurrentPage === page"
+                      (click)="changeSalePage(page)">
+                {{ page }}
+              </button>
+
+              <button type="button"
+                      class="page-btn"
+                      (click)="nextSalePage()"
+                      [disabled]="saleCurrentPage === saleTotalPages || saleTotalPages === 0">
+                Next
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Sale Return Add / View -->
+      <section class="user-sales-section"
+               *ngIf="activeSection === 'sale-return'">
+
+        <div class="section-header">
+          <div>
+            <h2>Sale Return Management</h2>
+            <p>Add sale returns and view return transactions</p>
+          </div>
+
+          <span class="view-only-badge">Add / View</span>
+        </div>
+
+        <!-- New Sale Return -->
+        <div class="sale-card">
+
+          <h3>New Sale Return</h3>
+
+          <div *ngIf="saleReturnMessage" class="success-message">
+            {{ saleReturnMessage }}
+          </div>
+
+          <div *ngIf="saleReturnErrorMessage" class="error-message">
+            {{ saleReturnErrorMessage }}
+          </div>
+
+          <div *ngIf="saleReturnLoading" class="loading-message">
+            Loading sale return data...
+          </div>
+
+          <div class="form-group">
+            <label>Select Sale</label>
+
+            <select [(ngModel)]="selectedSaleId"
+                    (change)="onSaleReturnChange()"
+                    [disabled]="saleReturnLoading || saleReturnSaving">
+
+              <option [ngValue]="null">-- Select Sale --</option>
+
+              <option *ngFor="let sale of sales"
+                      [ngValue]="sale.id"
+                      [disabled]="getRemainingQty(sale.id) <= 0">
+
+                Sale ID: {{ sale.id }}
+                - {{ getSaleMedicineName(sale.id) }}
+                - Sold: {{ sale.qty }}
+                - Returnable: {{ getRemainingQty(sale.id) }}
+
+              </option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Return Quantity</label>
+
+            <input type="number"
+                   [(ngModel)]="returnQty"
+                   (input)="calculateReturnAmount()"
+                   min="1"
+                   [max]="remainingQty"
+                   placeholder="Enter Return Quantity"
+                   [disabled]="saleReturnSaving">
+          </div>
+
+          <div class="form-group">
+            <label>Rate</label>
+            <input type="number" [value]="returnRate" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Return Amount</label>
+            <input type="number" [value]="returnAmount" readonly>
+          </div>
+
+          <button type="button"
+                  class="sale-submit-btn"
+                  (click)="saveSaleReturn()"
+                  [disabled]="saleReturnSaving || saleReturnLoading">
+            {{ saleReturnSaving ? 'Processing...' : 'Save Sale Return' }}
+          </button>
+
+        </div>
+
+        <!-- Sale Return List -->
+        <div class="sale-list-card">
+
+          <h3>Sale Return List</h3>
+
+          <div class="search-toolbar">
+
+            <div class="search-box">
+              <input type="text"
+                     [(ngModel)]="saleReturnSearchText"
+                     (keyup.enter)="searchSaleReturns()"
+                     placeholder="Search by Return ID, Sale ID or Medicine Name...">
+
+              <button type="button" (click)="searchSaleReturns()">
+                Search
+              </button>
+
+              <button type="button"
+                      class="reset-btn"
+                      (click)="resetSaleReturnSearch()">
+                Reset
+              </button>
+            </div>
+
+            <div class="page-size">
+              <label>Show:</label>
+
+              <select [(ngModel)]="saleReturnPageSize"
+                      (change)="onSaleReturnPageSizeChange()">
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="25">25</option>
+                <option [ngValue]="50">50</option>
+              </select>
+
+              <span>entries</span>
+            </div>
+
+          </div>
+
+          <div *ngIf="saleReturnLoading" class="loading-message">
+            Loading sale returns...
+          </div>
+
+          <div class="table-wrapper" *ngIf="!saleReturnLoading">
+            <table>
+              <thead>
+                <tr>
+                  <th>Return ID</th>
+                  <th>Sale ID</th>
+                  <th>Medicine Name</th>
+                  <th>Return Quantity</th>
+                  <th>Rate</th>
+                  <th>Return Amount</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of paginatedSaleReturns">
+                  <td>{{ item.id }}</td>
+                  <td>{{ item.saleId }}</td>
+                  <td>{{ getSaleMedicineName(item.saleId) }}</td>
+                  <td>{{ item.qty }}</td>
+                  <td>₹{{ getSaleRate(item.saleId) | number:'1.2-2' }}</td>
+                  <td>
+                    ₹{{ item.qty * getSaleRate(item.saleId) | number:'1.2-2' }}
+                  </td>
+                </tr>
+
+                <tr *ngIf="filteredSaleReturns.length === 0">
+                  <td colspan="6" class="no-data">
+                    No Sale Returns Found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-container"
+               *ngIf="!saleReturnLoading && filteredSaleReturns.length > 0">
+
+            <div class="pagination-info">
+              Showing {{ saleReturnStartRecord }} to {{ saleReturnEndRecord }}
+              of {{ filteredSaleReturns.length }} entries
+            </div>
+
+            <div class="pagination-buttons">
+
+              <button type="button"
+                      class="page-btn"
+                      (click)="previousSaleReturnPage()"
+                      [disabled]="saleReturnCurrentPage === 1">
+                Previous
+              </button>
+
+              <button type="button"
+                      class="page-number"
+                      *ngFor="let page of saleReturnPageNumbers"
+                      [class.active]="saleReturnCurrentPage === page"
+                      (click)="changeSaleReturnPage(page)">
+                {{ page }}
+              </button>
+
+              <button type="button"
+                      class="page-btn"
+                      (click)="nextSaleReturnPage()"
+                      [disabled]="saleReturnCurrentPage === saleReturnTotalPages">
+                Next
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Stock Report View Only -->
+      <section class="stock-report-section"
+               *ngIf="activeSection === 'stock-report'">
+
+        <div class="section-header">
+          <div>
+            <h2>📦 Stock Report</h2>
+            <p>View complete medicine stock transactions</p>
+          </div>
+
+          <div>
+            <span class="view-only-badge">View Only</span>
+
+            <button type="button"
+                    class="refresh-btn"
+                    (click)="refreshStockReport()"
+                    [disabled]="stockReportLoading">
+              {{ stockReportLoading ? 'Loading...' : 'Refresh' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+          <input type="text"
+                 [(ngModel)]="stockSearchText"
+                 (keyup.enter)="searchStockReport()"
+                 placeholder="Search by Medicine Name, Batch or ID...">
+
+          <button type="button"
+                  (click)="searchStockReport()">
+            Search
+          </button>
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetStockSearch()">
+            Reset
+          </button>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="stockReportErrorMessage"
+             class="error-message">
+          {{ stockReportErrorMessage }}
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="stockReportLoading"
+             class="loading-message">
+          Loading Stock Report...
+        </div>
+
+        <!-- Toolbar -->
+        <div class="list-toolbar"
+             *ngIf="!stockReportLoading">
+
+          <p>
+            Total Records: {{ filteredStockReport.length }}
+          </p>
+
+          <div class="page-size-box">
+            <label for="stockPageSize">Show:</label>
+
+            <select id="stockPageSize"
+                    [(ngModel)]="stockPageSize"
+                    (ngModelChange)="onStockPageSizeChange()">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+            </select>
+
+            <span>entries</span>
+          </div>
+
+        </div>
+
+        <!-- Stock Report Table -->
+        <div class="table-wrapper"
+             *ngIf="!stockReportLoading">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Medicine Name</th>
+                <th>Batch</th>
+                <th>Expiry Date</th>
+                <th>Purchase Qty</th>
+                <th>Sale Qty</th>
+                <th>Sale Return Qty</th>
+                <th>Purchase Return Qty</th>
+                <th>Current Stock</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let item of paginatedStockReport">
+                <td>{{ item.id }}</td>
+                <td class="medicine-name">{{ item.name }}</td>
+                <td>{{ item.batch }}</td>
+                <td>{{ item.expiry | date:'dd-MM-yyyy' }}</td>
+                <td>{{ item.purchaseQty }}</td>
+                <td>{{ item.saleQty }}</td>
+                <td>{{ item.saleReturnQty }}</td>
+                <td>{{ item.purchaseReturnQty }}</td>
+                <td>{{ item.currentStock }}</td>
+              </tr>
+
+              <tr *ngIf="filteredStockReport.length === 0">
+                <td colspan="9" class="no-data">
+                  No Stock Records Found
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container"
+             *ngIf="!stockReportLoading && filteredStockReport.length > 0">
+
+          <div class="pagination-info">
+            Showing {{ stockStartRecord }} to {{ stockEndRecord }}
+            of {{ filteredStockReport.length }} entries
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="previousStockPage()"
+                    [disabled]="stockCurrentPage === 1">
+              Previous
+            </button>
+
+            <button type="button"
+                    class="page-number"
+                    *ngFor="let page of stockPageNumbers"
+                    [class.active]="stockCurrentPage === page"
+                    (click)="changeStockPage(page)">
+              {{ page }}
+            </button>
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="nextStockPage()"
+                    [disabled]="stockCurrentPage === stockTotalPages">
+              Next
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <div class="table-footer">
+          <a href="javascript:void(0)"
+             (click)="showSection('dashboard')">
+            ← Back to Dashboard
+          </a>
+        </div>
+
+      </section>
+
+      <!-- Low Stock Report View Only -->
+      <section class="stock-report-section"
+               *ngIf="activeSection === 'low-stock'">
+
+        <div class="section-header">
+          <div>
+            <h2>⚠️ Low Stock Report</h2>
+            <p>View medicines with low or zero stock</p>
+          </div>
+
+          <div>
+            <span class="view-only-badge">View Only</span>
+
+            <button type="button"
+                    class="refresh-btn"
+                    (click)="refreshLowStockReport()"
+                    [disabled]="lowStockLoading">
+              {{ lowStockLoading ? 'Loading...' : 'Refresh' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Stock Limit -->
+        <div class="list-toolbar">
+          <div class="page-size-box">
+            <label for="lowStockLimit">Show Low Stock:</label>
+
+            <select id="lowStockLimit"
+                    [(ngModel)]="lowStockLimit"
+                    (ngModelChange)="onLowStockLimitChange($event)">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="15">15</option>
+              <option [ngValue]="20">20</option>
+              <option [ngValue]="50">50</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-grid" *ngIf="!lowStockLoading">
+
+          <div class="summary-card medicine-card">
+            <div class="card-icon">⚠️</div>
+            <div>
+              <h3>Total Low Stock Items</h3>
+              <h2>{{ lowStockList.length }}</h2>
+            </div>
+          </div>
+
+          <div class="summary-card stock-card">
+            <div class="card-icon">📦</div>
+            <div>
+              <h3>Out of Stock Items</h3>
+              <h2>{{ lowStockList.filter(item => item.currentStock <= 0).length }}</h2>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+          <input type="text"
+                 [(ngModel)]="lowStockSearchText"
+                 (keyup.enter)="searchLowStock()"
+                 placeholder="Search by Medicine Name or ID...">
+
+          <button type="button" (click)="searchLowStock()">
+            Search
+          </button>
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetLowStockSearch()">
+            Reset
+          </button>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="lowStockErrorMessage" class="error-message">
+          {{ lowStockErrorMessage }}
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="lowStockLoading" class="loading-message">
+          Loading Low Stock Report...
+        </div>
+
+        <!-- Toolbar -->
+        <div class="list-toolbar" *ngIf="!lowStockLoading">
+          <p>Total Records: {{ filteredLowStockList.length }}</p>
+
+          <div class="page-size-box">
+            <label for="lowStockPageSize">Show:</label>
+
+            <select id="lowStockPageSize"
+                    [(ngModel)]="lowStockPageSize"
+                    (ngModelChange)="onLowStockPageSizeChange()">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+            </select>
+
+            <span>entries</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper" *ngIf="!lowStockLoading">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Medicine Name</th>
+                <th>Current Stock</th>
+                <th>Stock Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let item of paginatedLowStockList">
+                <td>{{ item.id }}</td>
+                <td class="medicine-name">{{ item.name }}</td>
+                <td>{{ item.currentStock }}</td>
+
+                <td>
+                  <span class="status-badge"
+                        [class.unavailable]="item.currentStock <= 0"
+                        [class.available]="item.currentStock > 0">
+                    {{ getLowStockStatus(item.currentStock) }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="filteredLowStockList.length === 0">
+                <td colspan="4" class="no-data">
+                  No Low Stock Records Found
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container"
+             *ngIf="!lowStockLoading && filteredLowStockList.length > 0">
+
+          <div class="pagination-info">
+            Showing {{ lowStockStartRecord }} to {{ lowStockEndRecord }}
+            of {{ filteredLowStockList.length }} entries
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="previousLowStockPage()"
+                    [disabled]="lowStockCurrentPage === 1">
+              Previous
+            </button>
+
+            <button type="button"
+                    class="page-number"
+                    *ngFor="let page of lowStockPageNumbers"
+                    [class.active]="lowStockCurrentPage === page"
+                    (click)="changeLowStockPage(page)">
+              {{ page }}
+            </button>
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="nextLowStockPage()"
+                    [disabled]="lowStockCurrentPage === lowStockTotalPages">
+              Next
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <div class="table-footer">
+          <a href="javascript:void(0)"
+             (click)="showSection('dashboard')">
+            ← Back to Dashboard
+          </a>
+        </div>
+
+      </section>
+
+      <!-- Expiry Report View Only -->
+      <section class="stock-report-section"
+               *ngIf="activeSection === 'expiry-report'">
+
+        <div class="section-header">
+          <div>
+            <h2>📅 Expiry Report</h2>
+            <p>View expired and near-expiry medicines</p>
+          </div>
+
+          <div>
+            <span class="view-only-badge">View Only</span>
+
+            <button type="button"
+                    class="refresh-btn"
+                    (click)="refreshExpiryReport()"
+                    [disabled]="expiryLoading">
+              {{ expiryLoading ? 'Loading...' : 'Refresh' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Expiry Days Filter -->
+        <div class="list-toolbar">
+          <div class="page-size-box">
+            <label for="expiryDays">Expiry Within:</label>
+
+            <select id="expiryDays"
+                    [(ngModel)]="expiryDays"
+                    (ngModelChange)="onExpiryDaysChange($event)">
+              <option [ngValue]="30">30 Days</option>
+              <option [ngValue]="60">60 Days</option>
+              <option [ngValue]="90">90 Days</option>
+              <option [ngValue]="180">180 Days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-grid" *ngIf="!expiryLoading">
+
+          <div class="summary-card medicine-card">
+            <div class="card-icon">📅</div>
+            <div>
+              <h3>Total Expiry Items</h3>
+              <h2>{{ expiryList.length }}</h2>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+          <input type="text"
+                 [(ngModel)]="expirySearchText"
+                 (keyup.enter)="searchExpiry()"
+                 placeholder="Search by Medicine Name, Batch or ID...">
+
+          <button type="button"
+                  (click)="searchExpiry()">
+            Search
+          </button>
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetExpirySearch()">
+            Reset
+          </button>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="expiryErrorMessage" class="error-message">
+          {{ expiryErrorMessage }}
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="expiryLoading" class="loading-message">
+          Loading Expiry Report...
+        </div>
+
+        <!-- Toolbar -->
+        <div class="list-toolbar" *ngIf="!expiryLoading">
+
+          <p>Total Records: {{ filteredExpiryList.length }}</p>
+
+          <div class="page-size-box">
+            <label for="expiryPageSize">Show:</label>
+
+            <select id="expiryPageSize"
+                    [(ngModel)]="expiryPageSize"
+                    (ngModelChange)="onExpiryPageSizeChange()">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+            </select>
+
+            <span>entries</span>
+          </div>
+
+        </div>
+
+        <!-- Expiry Table -->
+        <div class="table-wrapper" *ngIf="!expiryLoading">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Medicine Name</th>
+                <th>Batch</th>
+                <th>Expiry Date</th>
+                <th>Current Stock</th>
+                <th>Expiry Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let item of paginatedExpiryList">
+                <td>{{ item.id }}</td>
+
+                <td class="medicine-name">
+                  {{ item.name }}
+                </td>
+
+                <td>{{ item.batch }}</td>
+
+                <td>
+                  {{ item.expiry | date:'dd-MM-yyyy' }}
+                </td>
+
+                <td>{{ item.currentStock }}</td>
+
+                <td>
+                  <span class="status-badge"
+                        [class.unavailable]="getExpiryStatus(item.expiry) === 'Expired'"
+                        [class.available]="getExpiryStatus(item.expiry) === 'Near Expiry'">
+                    {{ getExpiryStatus(item.expiry) }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="filteredExpiryList.length === 0">
+                <td colspan="6" class="no-data">
+                  No Expiry Records Found
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container"
+             *ngIf="!expiryLoading && filteredExpiryList.length > 0">
+
+          <div class="pagination-info">
+            Showing {{ expiryStartRecord }} to {{ expiryEndRecord }}
+            of {{ filteredExpiryList.length }} entries
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="previousExpiryPage()"
+                    [disabled]="expiryCurrentPage === 1">
+              Previous
+            </button>
+
+            <button type="button"
+                    class="page-number"
+                    *ngFor="let page of expiryPageNumbers"
+                    [class.active]="expiryCurrentPage === page"
+                    (click)="changeExpiryPage(page)">
+              {{ page }}
+            </button>
+
+            <button type="button"
+                    class="page-btn"
+                    (click)="nextExpiryPage()"
+                    [disabled]="expiryCurrentPage === expiryTotalPages">
+              Next
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <div class="table-footer">
+          <a href="javascript:void(0)"
+             (click)="showSection('dashboard')">
+            ← Back to Dashboard
+          </a>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+</div>
