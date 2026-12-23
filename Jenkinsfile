@@ -1,9 +1,7 @@
-```groovy
 pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -34,10 +32,8 @@ pipeline {
         success {
             echo 'Medical System CI Pipeline Completed Successfully!'
         }
-
         failure {
             echo 'Medical System CI Pipeline Failed!'
         }
     }
 }
-```
